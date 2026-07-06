@@ -1,0 +1,46 @@
+<div class="tracking-map-wrapper">
+  <!-- Map Header -->
+  <div class="map-header">
+    <div>
+      <h3 class="map-title">Mapa de Monitoreo Nariño</h3>
+    </div>
+    <div class="map-header-actions">
+      <span class="live-badge">
+        <span class="live-dot"></span> Vivo
+      </span>
+      <span class="stat-badge available" *ngIf="!isLoading">{{ activeCount }} disponibles</span>
+      <span class="stat-badge busy" *ngIf="!isLoading">{{ busyCount }} en servicio</span>
+      <button class="refresh-btn" (click)="onRefresh()" title="Actualizar">
+        <span class="material-symbols-outlined" [class.spinning]="isLoading">refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Map Canvas — siempre renderizado -->
+  <div class="map-canvas">
+    <div #trackingMapContainer id="tracking-map-container"></div>
+
+    <!-- Loading overlay -->
+    <div class="map-overlay" *ngIf="isLoading">
+      <span class="material-symbols-outlined spinning">sync</span>
+      <p>Cargando mapa...</p>
+    </div>
+
+    <!-- Error overlay -->
+    <div class="map-error" *ngIf="error && !isLoading">
+      <span class="material-symbols-outlined">wifi_off</span>
+      <p>{{ error }}</p>
+      <button (click)="onRefresh()">Reintentar</button>
+    </div>
+
+    <!-- Legend -->
+    <div class="map-legend">
+      <div class="legend-item">
+        <span class="legend-dot available"></span> Disponible
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot busy"></span> En servicio
+      </div>
+    </div>
+  </div>
+</div>

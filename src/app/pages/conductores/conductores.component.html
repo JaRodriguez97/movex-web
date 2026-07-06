@@ -1,0 +1,272 @@
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <!-- TopNavBar (Shared Component style) -->
+  <header class="flex justify-between items-center px-8 h-16 w-full sticky top-0 z-40 bg-zinc-950/40 backdrop-blur-lg border-b border-zinc-800/50 font-inter text-sm antialiased">
+    <div class="flex items-center gap-6">
+      <span class="text-xl font-black tracking-tighter text-white uppercase">MOVEX CONTROL</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <button class="p-2 text-zinc-400 hover:bg-white/10 transition-colors duration-200 rounded-lg active:scale-95">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+      <div class="h-8 w-8 rounded-full bg-zinc-800 overflow-hidden ml-2 border border-white/10">
+        <img alt="Administrator Profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ_pUh7eLxOjWiXP7JXwp52prj0NQvwBTzPnZRiqIHkjwFpGQ0aQFx19isZl4Q7dgn9qhtdu011J6d__1HhwdveXLnhJHSjBqfZRXW_7SJxGvAMwmsTM4fREwRrOTdIM6O__YHIwmfIiK0f8a8e4iON4Mrf5v5aF3ukyRLm7XgEE3xM3YNkHUC3sIa7sWzGG2-xllk5A1PvqNdp9yqKpgCW25BbkuBh2hh9teCcKamti6f--_DyQa9o0fyohpmZgTJ9nGN9qBvNy6X"/>
+      </div>
+    </div>
+  </header>
+
+  <!-- Canvas -->
+  <div class="p-8 flex gap-8 h-[calc(100vh-64px)] overflow-hidden">
+    <!-- Left Side: Drivers Management List -->
+    <section class="flex-grow flex flex-col space-y-6 overflow-hidden">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg text-white mb-1">Gestión de Conductores</h1>
+        <p class="font-body-sm text-body-sm text-zinc-500">Valida documentos, aprueba registros y administra estados de conductores.</p>
+      </div>
+
+      <!-- Stats Grid (Bento style) -->
+      <div class="grid grid-cols-5 gap-4">
+        <div class="glass-panel p-4 rounded-xl flex flex-col justify-between h-20 group hover:bg-white/5 transition-all">
+          <span class="text-zinc-500 text-xs uppercase tracking-wider">Total</span>
+          <span class="text-2xl font-black text-white">{{ stats.drivers.total }}</span>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col justify-between h-20 group hover:bg-white/5 transition-all">
+          <span class="text-zinc-500 text-xs uppercase tracking-wider">Pendientes</span>
+          <span class="text-2xl font-black text-amber-400">{{ stats.drivers.pending }}</span>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col justify-between h-20 group hover:bg-white/5 transition-all">
+          <span class="text-zinc-500 text-xs uppercase tracking-wider">Activos</span>
+          <span class="text-2xl font-black text-emerald-400">{{ stats.drivers.active }}</span>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col justify-between h-20 group hover:bg-white/5 transition-all">
+          <span class="text-zinc-500 text-xs uppercase tracking-wider">Rechazados</span>
+          <span class="text-2xl font-black text-rose-500">{{ stats.drivers.rejected }}</span>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col justify-between h-20 group hover:bg-white/5 transition-all">
+          <span class="text-zinc-500 text-xs uppercase tracking-wider">Suspendidos</span>
+          <span class="text-2xl font-black text-zinc-400">{{ stats.drivers.suspended }}</span>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex items-center gap-3">
+        <button (click)="setFilter('all')" [ngClass]="currentFilter === 'all' ? 'bg-primary text-zinc-950 font-bold' : 'glass-panel text-zinc-400 hover:text-white'" class="px-4 py-2 rounded-lg font-label-lg text-label-lg transition-colors">Todos</button>
+        <button (click)="setFilter('pending')" [ngClass]="currentFilter === 'pending' ? 'bg-primary text-zinc-950 font-bold' : 'glass-panel text-zinc-400 hover:text-white'" class="px-4 py-2 rounded-lg font-label-lg text-label-lg transition-colors">Pendientes</button>
+        <button (click)="setFilter('approved')" [ngClass]="currentFilter === 'approved' ? 'bg-primary text-zinc-950 font-bold' : 'glass-panel text-zinc-400 hover:text-white'" class="px-4 py-2 rounded-lg font-label-lg text-label-lg transition-colors">Activos</button>
+        <button (click)="setFilter('rejected')" [ngClass]="currentFilter === 'rejected' ? 'bg-primary text-zinc-950 font-bold' : 'glass-panel text-zinc-400 hover:text-white'" class="px-4 py-2 rounded-lg font-label-lg text-label-lg transition-colors">Rechazados</button>
+        <button (click)="setFilter('suspended')" [ngClass]="currentFilter === 'suspended' ? 'bg-primary text-zinc-950 font-bold' : 'glass-panel text-zinc-400 hover:text-white'" class="px-4 py-2 rounded-lg font-label-lg text-label-lg transition-colors">Suspendidos</button>
+      </div>
+
+      <!-- Scrollable List -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3">
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-12 space-y-3">
+          <span class="material-symbols-outlined animate-spin text-primary text-3xl">sync</span>
+          <p class="text-zinc-500 text-sm">Cargando conductores...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && drivers.length === 0" class="glass-panel p-8 text-center rounded-xl">
+          <span class="material-symbols-outlined text-zinc-600 text-4xl mb-2">no_accounts</span>
+          <p class="text-zinc-400 font-medium">No se encontraron conductores en este estado.</p>
+        </div>
+
+        <!-- Driver Cards -->
+        <div *ngFor="let driver of drivers" 
+             (click)="selectDriver(driver)"
+             [ngClass]="selectedDriver?.id === driver.id ? 'border-primary bg-white/[0.08]' : 'border-white/5 hover:bg-white/[0.04]'"
+             class="glass-panel p-5 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-200">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center text-primary font-black text-lg border border-white/10">
+              {{ driver.firstName ? driver.firstName[0] : '' }}{{ driver.lastName ? driver.lastName[0] : '' }}
+            </div>
+            <div>
+              <h3 class="text-white font-semibold text-base">{{ driver.firstName }} {{ driver.lastName }}</h3>
+              <p class="text-zinc-500 text-xs">{{ driver.email }} • {{ driver.phone }}</p>
+              <div class="flex gap-2 mt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/5">
+                  Vehículo: {{ getVehicleTypeLabel(driver.driverProfile?.vehicleType) }}
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/5">
+                  Servicio: {{ getServiceTypeLabel(driver.driverProfile?.serviceType) }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <!-- Badges -->
+            <span *ngIf="driver.status === 'PENDING' && !driver.driverProfile?.rejectionReason" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">Pendiente</span>
+            <span *ngIf="driver.status === 'PENDING' && driver.driverProfile?.rejectionReason" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20 font-mono">Rechazado</span>
+            <span *ngIf="driver.status === 'ACTIVE'" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Aprobado</span>
+            <span *ngIf="driver.status === 'SUSPENDED'" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zinc-500/10 text-zinc-400 border border-zinc-500/20">Suspendido</span>
+            
+            <span class="material-symbols-outlined text-zinc-600">chevron_right</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Side: Details & Actions Panel -->
+    <aside class="w-96 glass-panel rounded-2xl flex flex-col overflow-hidden border border-white/5 shadow-2xl">
+      <!-- Header -->
+      <div class="p-6 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
+        <h2 class="text-white font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">id_card</span>
+          Detalles de Verificación
+        </h2>
+      </div>
+
+      <!-- Scrollable Details -->
+      <div class="flex-grow p-6 overflow-y-auto custom-scrollbar space-y-6">
+        <!-- Messages -->
+        <div *ngIf="errorMessage" class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs rounded-lg">
+          {{ errorMessage }}
+        </div>
+        <div *ngIf="successMessage" class="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs rounded-lg">
+          {{ successMessage }}
+        </div>
+
+        <div *ngIf="!selectedDriver" class="h-full flex flex-col items-center justify-center text-center opacity-40 py-24">
+          <span class="material-symbols-outlined text-5xl text-zinc-500 mb-2">swipe_left</span>
+          <p class="text-zinc-400 text-sm">Selecciona un conductor de la lista para gestionar su estado y documentos.</p>
+        </div>
+
+        <div *ngIf="selectedDriver" class="space-y-6">
+          <!-- User Profile -->
+          <div class="space-y-2">
+            <h3 class="text-zinc-500 text-xs uppercase tracking-wider">Conductor</h3>
+            <p class="text-white text-lg font-bold">{{ selectedDriver.firstName }} {{ selectedDriver.lastName }}</p>
+            <p class="text-zinc-400 text-sm">{{ selectedDriver.email }}</p>
+            <p class="text-zinc-400 text-sm">Celular: {{ selectedDriver.phone }}</p>
+            <p class="text-zinc-500 text-xs">Registrado el: {{ selectedDriver.createdAt | date:'mediumDate' }}</p>
+          </div>
+
+          <hr class="border-white/5" />
+
+          <!-- Audit Log (Previous states) -->
+          <div class="space-y-3" *ngIf="selectedDriver.driverProfile?.rejectionReason || selectedDriver.driverProfile?.adminObservations">
+            <h3 class="text-zinc-500 text-xs uppercase tracking-wider">Historial de Auditoría</h3>
+            <div *ngIf="selectedDriver.driverProfile?.rejectionReason" class="p-3 bg-rose-950/20 border border-rose-900/30 rounded-lg text-xs space-y-1">
+              <p class="text-rose-400 font-bold">Último Rechazo:</p>
+              <p class="text-zinc-300 font-mono">{{ selectedDriver.driverProfile?.rejectionReason }}</p>
+              <p class="text-zinc-500 text-[10px]" *ngIf="selectedDriver.driverProfile?.rejectedAt">
+                Fecha: {{ selectedDriver.driverProfile?.rejectedAt | date:'short' }}
+              </p>
+            </div>
+            <div *ngIf="selectedDriver.driverProfile?.adminObservations" class="p-3 bg-zinc-800/30 border border-white/5 rounded-lg text-xs space-y-1">
+              <p class="text-zinc-400 font-bold">Observación Administrativa:</p>
+              <p class="text-zinc-300">{{ selectedDriver.driverProfile?.adminObservations }}</p>
+              <p class="text-zinc-500 text-[10px]" *ngIf="selectedDriver.driverProfile?.suspendedAt">
+                Fecha: {{ selectedDriver.driverProfile?.suspendedAt | date:'short' }}
+              </p>
+            </div>
+          </div>
+
+          <hr *ngIf="selectedDriver.driverProfile?.rejectionReason || selectedDriver.driverProfile?.adminObservations" class="border-white/5" />
+
+          <!-- Vehicles Info -->
+          <div class="space-y-3">
+            <h3 class="text-zinc-500 text-xs uppercase tracking-wider">Información de Tránsito</h3>
+            <div class="glass-panel p-3 rounded-lg text-sm space-y-2">
+              <div class="flex justify-between">
+                <span class="text-zinc-500">N° Documento:</span>
+                <span class="text-white font-mono">{{ selectedDriver.driverProfile?.documentNumber || 'N/A' }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-zinc-500">N° Licencia:</span>
+                <span class="text-white font-mono">{{ selectedDriver.driverProfile?.licenseNumber || 'N/A' }}</span>
+              </div>
+              <div *ngFor="let vehicle of selectedDriver.driverProfile?.vehicles" class="border-t border-white/5 pt-2 mt-2 space-y-1 text-xs">
+                <p class="text-zinc-400 font-bold">Vehículo Asignado:</p>
+                <div class="flex justify-between">
+                  <span class="text-zinc-500">Placa:</span>
+                  <span class="text-white font-bold font-mono">{{ vehicle.plate || 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-zinc-500">Marca / Modelo:</span>
+                  <span class="text-white">{{ vehicle.brand }} {{ vehicle.model }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-white/5" />
+
+          <!-- Documents List -->
+          <div class="space-y-3">
+            <h3 class="text-zinc-500 text-xs uppercase tracking-wider">Documentos Subidos</h3>
+            <div class="space-y-2">
+              <div *ngFor="let doc of selectedDriver.driverProfile?.documents" class="glass-panel p-3 rounded-lg flex items-center justify-between hover:bg-white/5 transition-all">
+                <div>
+                  <p class="text-white text-xs font-semibold">{{ getDocumentLabel(doc.type) }}</p>
+                  <p class="text-[10px] text-zinc-500">Subido: {{ doc.createdAt | date:'shortDate' }}</p>
+                </div>
+                <a [href]="getDocumentUrl(doc.fileUrl)" target="_blank" class="px-3 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-white border border-white/5 text-[10px] font-bold flex items-center gap-1 transition-all">
+                  <span class="material-symbols-outlined text-[12px]">visibility</span> Ver
+                </a>
+              </div>
+              <div *ngIf="!selectedDriver.driverProfile?.documents || selectedDriver.driverProfile?.documents.length === 0" class="text-zinc-600 text-xs py-2">
+                No hay documentos registrados.
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-white/5" />
+
+          <!-- Actions -->
+          <div class="space-y-4 pt-2">
+            <h3 class="text-zinc-500 text-xs uppercase tracking-wider">Acciones Administrativas</h3>
+            
+            <!-- Pending Actions (Only if not already rejected) -->
+            <div *ngIf="selectedDriver.status === 'PENDING' && !selectedDriver.driverProfile?.rejectionReason" class="space-y-3">
+              <button (click)="approveDriver(selectedDriver.id)" class="w-full py-2 px-4 rounded-lg bg-primary text-zinc-950 font-bold hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg active:scale-98">
+                <span class="material-symbols-outlined text-lg">check_circle</span>
+                Aprobar Conductor
+              </button>
+
+              <div class="space-y-2 pt-2 border-t border-white/5">
+                <label class="text-zinc-400 text-xs">Motivo de Rechazo</label>
+                <textarea [(ngModel)]="rejectionReason" placeholder="Especificar el porqué se rechaza..." class="w-full bg-black/20 border border-white/5 rounded-lg p-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500/50 min-h-[60px]"></textarea>
+                <button (click)="rejectDriver(selectedDriver.id)" class="w-full py-2 px-4 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-all font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98">
+                  <span class="material-symbols-outlined text-lg">cancel</span>
+                  Rechazar Registro
+                </button>
+              </div>
+            </div>
+
+            <!-- Rejected Notice -->
+            <div *ngIf="selectedDriver.status === 'PENDING' && selectedDriver.driverProfile?.rejectionReason" class="space-y-3">
+              <div class="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs rounded-xl flex items-start gap-3">
+                <span class="material-symbols-outlined text-rose-400 text-lg mt-0.5">info</span>
+                <div>
+                  <p class="font-bold">Conductor Rechazado</p>
+                  <p class="mt-1 text-zinc-300">Este conductor está en revisión pero con rechazo vigente. No puede ser aprobado ni rechazado de nuevo hasta que cargue nuevos documentos desde su aplicación móvil para iniciar un nuevo proceso de validación.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Approved State Actions -->
+            <div *ngIf="selectedDriver.status === 'ACTIVE'" class="space-y-3">
+              <div class="space-y-2">
+                <label class="text-zinc-400 text-xs">Observaciones de Suspensión</label>
+                <textarea [(ngModel)]="suspensionObservations" placeholder="Motivo de la suspensión..." class="w-full bg-black/20 border border-white/5 rounded-lg p-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500/50 min-h-[60px]"></textarea>
+                <button (click)="suspendDriver(selectedDriver.id)" class="w-full py-2 px-4 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-all font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98">
+                  <span class="material-symbols-outlined text-lg">block</span>
+                  Suspender Conductor
+                </button>
+              </div>
+            </div>
+
+            <!-- Suspended State Actions -->
+            <div *ngIf="selectedDriver.status === 'SUSPENDED'" class="space-y-2">
+              <button (click)="reactivateDriver(selectedDriver.id)" class="w-full py-2 px-4 rounded-lg bg-emerald-500 text-zinc-950 font-bold hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 active:scale-98 shadow-lg shadow-emerald-500/10">
+                <span class="material-symbols-outlined text-lg">autorenew</span>
+                Reactivar Conductor
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

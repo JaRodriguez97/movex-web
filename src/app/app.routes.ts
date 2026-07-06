@@ -29,6 +29,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/clientes/clientes.component').then(m => m.ClientesComponent)
       },
       {
+        path: 'conductores',
+        loadComponent: () => import('./pages/conductores/conductores.component').then(m => m.ConductoresComponent)
+      },
+      {
         path: 'recargas',
         loadComponent: () => import('./pages/recargas/recargas.component').then(m => m.RecargasComponent)
       },
