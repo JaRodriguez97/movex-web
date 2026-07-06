@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
+import { Map as MapLibreMap, Marker, Popup } from 'maplibre-gl';
 import { DriverTrackingService, ActiveDriver } from '../../core/services/driver-tracking.service';
 
 @Component({
@@ -19,8 +20,8 @@ export class TrackingMapComponent implements OnInit, AfterViewInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private trackingService = inject(DriverTrackingService);
 
-  private map: any = null;
-  private markers: Map<string, any> = new Map();
+  private map: MapLibreMap | null = null;
+  private markers: Map<string, Marker> = new Map();
   private pollSub: Subscription | null = null;
   private mapReady = false;
 
@@ -49,11 +50,8 @@ export class TrackingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.map = null;
   }
 
-  private async initMap() {
+  private initMap() {
     if (!this.mapContainer?.nativeElement) return;
-
-    const maplibre = await import('maplibre-gl');
-    const MapLibreMap = maplibre.Map;
 
     this.map = new MapLibreMap({
       container: this.mapContainer.nativeElement,
@@ -114,12 +112,8 @@ export class TrackingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  private async renderMarkers(drivers: ActiveDriver[]) {
+  private renderMarkers(drivers: ActiveDriver[]) {
     if (!this.map || !this.mapReady) return;
-
-    const maplibre = await import('maplibre-gl');
-    const Marker = maplibre.Marker;
-    const Popup = maplibre.Popup;
 
     // Track which driver IDs we get this cycle
     const activeIds = new Set(drivers.map(d => d.driverProfileId));
@@ -138,7 +132,7 @@ export class TrackingMapComponent implements OnInit, AfterViewInit, OnDestroy {
       const lngLat: [number, number] = [driver.currentLng, driver.currentLat];
 
       if (this.markers.has(driver.driverProfileId)) {
-        this.markers.get(driver.driverProfileId).setLngLat(lngLat);
+        this.markers.get(driver.driverProfileId)!.setLngLat(lngLat);
       } else {
         const el = this.createMarkerEl(driver);
         const popup = new Popup({ offset: 25, closeButton: false }).setHTML(
