@@ -218,6 +218,31 @@
             
             <!-- Pending Actions (Only if not already rejected) -->
             <div *ngIf="selectedDriver.status === 'PENDING' && !selectedDriver.driverProfile?.rejectionReason" class="space-y-3">
+              <!-- Verificación de Vehículo (Placa y Color) -->
+              <div class="space-y-2.5 p-3 rounded-lg bg-white/5 border border-white/5">
+                <p class="text-zinc-300 text-xs font-semibold">Verificación de Vehículo</p>
+                
+                <div class="space-y-1">
+                  <label class="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">Placa del Vehículo</label>
+                  <input
+                    [(ngModel)]="vehiclePlate"
+                    placeholder="Ej. AAA123 o AAA12B"
+                    type="text"
+                    class="w-full bg-zinc-950 border border-white/10 rounded-lg px-3 py-2 text-xs text-white uppercase outline-none focus:border-primary/50 transition-all"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">Color</label>
+                  <input
+                    [(ngModel)]="vehicleColor"
+                    placeholder="Ej. Negro, Blanco, Rojo, multicolor"
+                    type="text"
+                    class="w-full bg-zinc-950 border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-primary/50 transition-all"
+                  />
+                </div>
+              </div>
+
               <button (click)="approveDriver(selectedDriver.id)" class="w-full py-2 px-4 rounded-lg bg-primary text-zinc-950 font-bold hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg active:scale-98">
                 <span class="material-symbols-outlined text-lg">check_circle</span>
                 Aprobar Conductor

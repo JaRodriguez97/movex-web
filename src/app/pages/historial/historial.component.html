@@ -1,0 +1,548 @@
+<!-- Top Navigation Bar -->
+<nav
+  class="flex justify-between items-center px-8 h-16 top-0 z-40 bg-zinc-950/40 backdrop-blur-lg border-b border-white/10 left-64 fixed right-0"
+>
+  <div class="flex items-center gap-12">
+    <div class="hidden md:flex items-center gap-1">
+      <a
+        class="text-primary bg-primary/10 font-inter text-sm font-semibold antialiased px-4 py-1.5 rounded-md border border-primary/20"
+        routerLink="/live-monitoreo"
+        >Dashboard</a
+      >
+    </div>
+  </div>
+  <div class="flex items-center gap-4">
+    <button
+      class="p-2 text-zinc-400 hover:text-white transition-colors flex items-center justify-center"
+    >
+      <span class="material-symbols-outlined text-xl">notifications</span>
+    </button>
+    <div class="h-8 w-[1px] bg-white/10 mx-2"></div>
+    <button
+      class="flex items-center gap-3 pl-2 pr-1 py-1 rounded-full hover:bg-surface-variant/50 transition-all duration-300"
+    >
+      <span class="text-label-lg font-label-lg text-on-surface"
+        >Admin Movex</span
+      >
+      <div
+        class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-white flex items-center justify-center overflow-hidden"
+      >
+        <img
+          alt="User Profile"
+          class="w-full h-full object-cover"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9wZ5gU0R0GEX7oWb8X7D_6oKhDBNdft6OYSJtWak62U-izVxBSz45PWnl2oYSCWjwbBx8Elk6NJXnlHQQQ1JlB1qhSiYy5tiNgR1WxBm8-EZ6dESTK9UIjyJjbBzysCDO2ZHamL4ysUgXYCEzI9pF_pC9IQNtHjo6svJr2G2d6MnZUEZ8nlYdS1MibFDTRO1yP1N7hEPydXVXRqwg9hoiE4lAY2zj_yYuZ7ngvS-33HWtM_nfQ_hAYqcRVgpWmMFemY8_6TgpmbFM"
+        />
+      </div>
+    </button>
+  </div>
+</nav>
+
+<div
+  class="flex-grow p-8 overflow-y-auto h-screen pt-24 bg-primary-container text-on-surface"
+>
+  <!-- Page Header -->
+  <div class="flex justify-between items-end mb-8">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface">
+        Historial de Servicios
+      </h2>
+      <p class="text-on-surface-variant font-body-sm mt-1">
+        Consulta y filtra el historial completo de viajes y entregas.
+      </p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div
+      class="glass-panel p-6 rounded-xl flex flex-col justify-between h-32 relative overflow-hidden group"
+    >
+      <div class="flex justify-between items-start">
+        <span class="text-zinc-400 font-label-lg text-label-lg"
+          >Completados</span
+        >
+        <span class="material-symbols-outlined text-zinc-500">task_alt</span>
+      </div>
+      <div class="text-3xl font-headline-lg text-on-surface">
+        {{ completedCount }}
+      </div>
+      <div
+        class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity"
+      >
+        <span class="material-symbols-outlined text-8xl">check_circle</span>
+      </div>
+    </div>
+
+    <div
+      class="glass-panel p-6 rounded-xl flex flex-col justify-between h-32 relative overflow-hidden group"
+    >
+      <div class="flex justify-between items-start">
+        <span class="text-zinc-400 font-label-lg text-label-lg"
+          >Cancelados</span
+        >
+        <span class="material-symbols-outlined text-zinc-500">cancel</span>
+      </div>
+      <div class="text-3xl font-headline-lg text-on-surface">
+        {{ cancelledCount }}
+      </div>
+      <div
+        class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity"
+      >
+        <span class="material-symbols-outlined text-8xl">block</span>
+      </div>
+    </div>
+
+    <div
+      class="glass-panel p-6 rounded-xl flex flex-col justify-between h-32 relative overflow-hidden group border-l-2 border-l-primary/40"
+    >
+      <div class="flex justify-between items-start">
+        <span class="text-zinc-400 font-label-lg text-label-lg"
+          >Ganancias Totales</span
+        >
+        <span class="material-symbols-outlined text-zinc-500">payments</span>
+      </div>
+      <div class="text-2xl font-headline-lg text-on-surface">
+        {{ totalEarnings | currency: "COP" : "symbol" : "1.0-0" }}
+      </div>
+      <div
+        class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity"
+      >
+        <span class="material-symbols-outlined text-8xl">trending_up</span>
+      </div>
+    </div>
+
+    <div
+      class="glass-panel p-6 rounded-xl flex flex-col justify-between h-32 relative overflow-hidden group"
+    >
+      <div class="flex justify-between items-start">
+        <span class="text-zinc-400 font-label-lg text-label-lg"
+          >T. Promedio Viaje</span
+        >
+        <span class="material-symbols-outlined text-zinc-500">schedule</span>
+      </div>
+      <div class="text-3xl font-headline-lg text-on-surface">
+        {{ averageTime }}
+      </div>
+      <div
+        class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity"
+      >
+        <span class="material-symbols-outlined text-8xl">timer</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & History Table -->
+  <div class="glass-panel rounded-xl overflow-hidden flex flex-col">
+    <!-- Toolbar with Filters -->
+    <div
+      class="px-gutter py-5 border-b border-white/10 flex flex-wrap gap-4 bg-zinc-950/20 items-center justify-between"
+    >
+      <div class="flex flex-wrap gap-3 text-xs w-full lg:w-auto">
+        <!-- Status Filter -->
+        <select
+          [(ngModel)]="selectedStatus"
+          (change)="onFilterChange()"
+          class="bg-zinc-900 border border-white/10 text-white rounded-lg p-2 focus:outline-none focus:border-primary/50 min-w-[140px]"
+        >
+          <option value="">Todos los estados</option>
+          <option value="COMPLETED">Completados</option>
+          <option value="CANCELLED">Cancelados</option>
+          <option value="PENDING">Pendientes</option>
+          <option value="ACCEPTED">Aceptados</option>
+          <option value="IN_PROGRESS">En curso</option>
+        </select>
+
+        <!-- Service Type Filter -->
+        <select
+          [(ngModel)]="selectedType"
+          (change)="onFilterChange()"
+          class="bg-zinc-900 border border-white/10 text-white rounded-lg p-2 focus:outline-none focus:border-primary/50 min-w-[130px]"
+        >
+          <option value="">Todos los tipos</option>
+          <option value="TRANSPORT">Transporte</option>
+          <option value="DELIVERY">Domicilio</option>
+        </select>
+
+        <!-- Driver Filter -->
+        <select
+          [(ngModel)]="selectedDriverId"
+          (change)="onFilterChange()"
+          class="bg-zinc-900 border border-white/10 text-white rounded-lg p-2 focus:outline-none focus:border-primary/50 min-w-[160px]"
+        >
+          <option value="">Todos los conductores</option>
+          <option *ngFor="let d of drivers" [value]="d.id">{{ d.name }}</option>
+        </select>
+
+        <!-- Customer Filter -->
+        <select
+          [(ngModel)]="selectedCustomerId"
+          (change)="onFilterChange()"
+          class="bg-zinc-900 border border-white/10 text-white rounded-lg p-2 focus:outline-none focus:border-primary/50 min-w-[160px]"
+        >
+          <option value="">Todos los clientes</option>
+          <option *ngFor="let c of customers" [value]="c.id">
+            {{ c.name }}
+          </option>
+        </select>
+
+        <!-- Date Range Filters -->
+        <div
+          class="flex items-center gap-2 bg-zinc-900 border border-white/10 rounded-lg px-2"
+        >
+          <span class="text-zinc-500 text-[10px] uppercase font-bold"
+            >Desde</span
+          >
+          <input
+            type="date"
+            [(ngModel)]="startDate"
+            (change)="onFilterChange()"
+            class="bg-transparent text-white border-none p-1.5 focus:outline-none"
+          />
+        </div>
+        <div
+          class="flex items-center gap-2 bg-zinc-900 border border-white/10 rounded-lg px-2"
+        >
+          <span class="text-zinc-500 text-[10px] uppercase font-bold"
+            >Hasta</span
+          >
+          <input
+            type="date"
+            [(ngModel)]="endDate"
+            (change)="onFilterChange()"
+            class="bg-transparent text-white border-none p-1.5 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <button
+        (click)="clearFilters()"
+        class="border border-white/10 text-white rounded-lg px-4 py-2 hover:bg-white/5 transition-colors text-xs font-semibold"
+      >
+        Limpiar Filtros
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead
+          class="bg-white/5 text-zinc-400 font-label-sm text-[10px] uppercase tracking-wider"
+        >
+          <tr>
+            <th class="px-6 py-4 border-b border-white/10">Fecha</th>
+            <th class="px-6 py-4 border-b border-white/10">Cliente</th>
+            <th class="px-6 py-4 border-b border-white/10">Conductor</th>
+            <th class="px-6 py-4 border-b border-white/10">Origen</th>
+            <th class="px-6 py-4 border-b border-white/10">Destino</th>
+            <th class="px-6 py-4 border-b border-white/10">Tipo</th>
+            <th class="px-6 py-4 border-b border-white/10">Precio final</th>
+            <th class="px-6 py-4 border-b border-white/10">Estado</th>
+            <th class="px-6 py-4 border-b border-white/10 text-right">Ruta</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <tr
+            *ngFor="let s of filteredServices"
+            class="hover:bg-white/5 transition-colors"
+          >
+            <td class="px-6 py-4 text-xs whitespace-nowrap">
+              {{ s.createdAt | date: "dd LLL, yyyy HH:mm" }}
+            </td>
+            <td class="px-6 py-4 text-xs font-bold whitespace-nowrap">
+              {{ s.customer?.firstName }} {{ s.customer?.lastName }}
+            </td>
+            <td class="px-6 py-4 text-xs whitespace-nowrap">
+              {{
+                s.driver
+                  ? s.driver.firstName + " " + s.driver.lastName
+                  : "Sin asignar"
+              }}
+            </td>
+            <td
+              class="px-6 py-4 text-xs text-zinc-300 max-w-[150px] truncate"
+              [title]="s.pickupAddress"
+            >
+              {{ s.pickupAddress }}
+            </td>
+            <td
+              class="px-6 py-4 text-xs text-zinc-300 max-w-[150px] truncate"
+              [title]="s.destinationAddress"
+            >
+              {{ s.destinationAddress }}
+            </td>
+            <td class="px-6 py-4 text-xs whitespace-nowrap">
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold border uppercase"
+                [ngClass]="{
+                  'bg-indigo-500/10 text-indigo-400 border-indigo-500/20':
+                    s.serviceType === 'TRANSPORT',
+                  'bg-teal-500/10 text-teal-400 border-teal-500/20':
+                    s.serviceType === 'DELIVERY',
+                }"
+              >
+                {{ s.serviceType === "TRANSPORT" ? "Pasajeros" : "Domicilio" }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-xs text-zinc-300 font-bold">
+              {{ s.finalPrice | currency: "COP" : "symbol" : "1.0-0" }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span
+                [ngClass]="{
+                  'bg-primary/10 text-primary border-primary/20':
+                    s.status === 'COMPLETED',
+                  'bg-error/10 text-error border-error/20':
+                    s.status === 'CANCELLED',
+                  'bg-blue-500/10 text-blue-400 border-blue-500/20':
+                    s.status === 'ACCEPTED',
+                  'bg-amber-500/10 text-amber-400 border-amber-500/20':
+                    s.status === 'PENDING' || s.status === 'IN_PROGRESS',
+                }"
+                class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border uppercase"
+              >
+                {{
+                  s.status === "COMPLETED"
+                    ? "Listo"
+                    : s.status === "CANCELLED"
+                      ? "Cancelado"
+                      : s.status === "PENDING"
+                        ? "Pendiente"
+                        : s.status === "ACCEPTED"
+                          ? "Aceptado"
+                          : "En Curso"
+                }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right whitespace-nowrap">
+              <button
+                (click)="viewRoute(s)"
+                class="text-primary hover:text-white transition-colors flex items-center gap-1 justify-end w-full font-semibold text-xs"
+              >
+                <span class="material-symbols-outlined text-sm">map</span> Ver
+                ruta
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="loading">
+            <td colspan="9" class="px-6 py-8 text-center text-zinc-400 text-sm">
+              Cargando historial de servicios...
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && filteredServices.length === 0">
+            <td colspan="9" class="px-6 py-8 text-center text-zinc-500 text-sm">
+              No se encontraron servicios con los filtros seleccionados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Route Details Modal (Displays coordinate list and travel metadata) -->
+  <div
+    *ngIf="selectedServiceDetail"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-sm transition-opacity duration-300"
+  >
+    <div
+      class="glass-panel w-full max-w-2xl rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh] bg-[#0c0e12]"
+    >
+      <!-- Modal Header -->
+      <div
+        class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-zinc-950/40"
+      >
+        <h3 class="font-headline-md text-headline-md flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">route</span>
+          Detalles de Ruta de Servicio
+        </h3>
+        <button
+          (click)="closeModal()"
+          class="material-symbols-outlined text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors"
+        >
+          close
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-grow custom-scrollbar">
+        <!-- Service metadata -->
+        <div class="grid grid-cols-2 gap-4 text-xs">
+          <div>
+            <p class="text-zinc-500 font-label-sm uppercase tracking-wider">
+              Cliente
+            </p>
+            <p class="font-semibold text-white mt-0.5">
+              {{ selectedServiceDetail.customer?.firstName }}
+              {{ selectedServiceDetail.customer?.lastName }}
+            </p>
+          </div>
+          <div>
+            <p class="text-zinc-500 font-label-sm uppercase tracking-wider">
+              Conductor
+            </p>
+            <p class="font-semibold text-white mt-0.5">
+              {{
+                selectedServiceDetail.driver
+                  ? selectedServiceDetail.driver.firstName +
+                    " " +
+                    selectedServiceDetail.driver.lastName
+                  : "Sin conductor"
+              }}
+            </p>
+          </div>
+          <div>
+            <p class="text-zinc-500 font-label-sm uppercase tracking-wider">
+              Fecha de creación
+            </p>
+            <p class="text-zinc-300 mt-0.5">
+              {{ selectedServiceDetail.createdAt | date: "dd LLL yyyy, HH:mm" }}
+            </p>
+          </div>
+          <div>
+            <p class="text-zinc-500 font-label-sm uppercase tracking-wider">
+              Monto
+            </p>
+            <p class="text-primary font-bold mt-0.5">
+              {{
+                selectedServiceDetail.finalPrice
+                  | currency: "COP" : "symbol" : "1.0-0"
+              }}
+            </p>
+          </div>
+        </div>
+
+        <div class="h-px bg-white/10"></div>
+
+        <!-- Addresses -->
+        <div class="space-y-4 text-xs">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-amber-500 text-lg"
+              >pin_drop</span
+            >
+            <div>
+              <p class="text-zinc-500 font-label-sm uppercase">Origen</p>
+              <p class="text-white mt-0.5">
+                {{ selectedServiceDetail.pickupAddress }}
+              </p>
+              <p class="text-zinc-500 text-[10px] mt-0.5">
+                Coordenadas: ({{ selectedServiceDetail.pickupLat }},
+                {{ selectedServiceDetail.pickupLng }})
+              </p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary text-lg"
+              >route</span
+            >
+            <div>
+              <p class="text-zinc-500 font-label-sm">Destino</p>
+              <p class="text-white mt-0.5">
+                {{ selectedServiceDetail.destinationAddress }}
+              </p>
+              <p class="text-zinc-500 text-[10px] mt-0.5">
+                Coordenadas: ({{ selectedServiceDetail.destinationLat }},
+                {{ selectedServiceDetail.destinationLng }})
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-px bg-white/10"></div>
+
+        <!-- Calculated Travel Stats -->
+        <div class="grid grid-cols-2 gap-4 text-center">
+          <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+            <p class="text-zinc-500 text-[10px] uppercase font-bold">
+              Distancia Estimada
+            </p>
+            <p class="text-lg font-bold text-white mt-1">
+              {{
+                calculateDistance(
+                  selectedServiceDetail.pickupLat,
+                  selectedServiceDetail.pickupLng,
+                  selectedServiceDetail.destinationLat,
+                  selectedServiceDetail.destinationLng
+                )
+              }}
+            </p>
+          </div>
+          <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+            <p class="text-zinc-500 text-[10px] uppercase font-bold">
+              Tiempo de Recorrido
+            </p>
+            <p class="text-lg font-bold text-white mt-1">
+              {{
+                getTravelTime(
+                  selectedServiceDetail.startedAt,
+                  selectedServiceDetail.completedAt
+                )
+              }}
+            </p>
+          </div>
+        </div>
+
+        <div class="h-px bg-white/10"></div>
+
+        <!-- Route Coordinate Log (if available) -->
+        <div class="space-y-3">
+          <p
+            class="text-zinc-500 text-[10px] uppercase font-bold tracking-wider"
+          >
+            Historial de Coordenadas del Recorrido (Log GPS)
+          </p>
+
+          <div
+            *ngIf="loadingRoute"
+            class="text-center py-4 text-xs text-zinc-400"
+          >
+            Cargando historial de coordenadas GPS...
+          </div>
+
+          <div
+            *ngIf="!loadingRoute && selectedRouteDetail?.coordinates"
+            class="max-h-48 overflow-y-auto custom-scrollbar border border-white/10 rounded-lg divide-y divide-white/5 bg-zinc-950/50"
+          >
+            <div
+              *ngFor="
+                let coord of selectedRouteDetail.coordinates;
+                let idx = index
+              "
+              class="p-3 text-[11px] flex justify-between items-center text-zinc-300"
+            >
+              <span class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                Punto {{ idx + 1 }}
+              </span>
+              <span class="font-mono"
+                >Lat: {{ coord.latitude | number: "1.6-6" }}, Lng:
+                {{ coord.longitude | number: "1.6-6" }}</span
+              >
+              <span class="text-zinc-500">{{
+                coord.recordedAt | date: "HH:mm:ss"
+              }}</span>
+            </div>
+            <div
+              *ngIf="selectedRouteDetail.coordinates.length === 0"
+              class="p-4 text-center text-xs text-zinc-500"
+            >
+              No hay coordenadas registradas en el historial de geolocalización.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div
+        class="px-6 py-4 border-t border-white/10 flex justify-end bg-zinc-950/20"
+      >
+        <button
+          (click)="closeModal()"
+          class="px-5 py-2 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20 transition-all"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

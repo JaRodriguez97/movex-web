@@ -25,6 +25,8 @@ export class ConductoresComponent implements OnInit {
 
   rejectionReason: string = '';
   suspensionObservations: string = '';
+  vehiclePlate: string = '';
+  vehicleColor: string = '';
 
   isLoading: boolean = false;
   errorMessage: string | null = null;
@@ -73,16 +75,28 @@ export class ConductoresComponent implements OnInit {
     this.selectedDriver = driver;
     this.rejectionReason = '';
     this.suspensionObservations = '';
+    this.vehiclePlate = '';
+    this.vehicleColor = '';
     this.errorMessage = null;
     this.successMessage = null;
   }
 
   approveDriver(driverId: string) {
+    if (!this.vehiclePlate.trim()) {
+      this.errorMessage = 'Debe proporcionar la placa del vehículo para aprobar al conductor';
+      return;
+    }
+    if (!this.vehicleColor.trim()) {
+      this.errorMessage = 'Debe proporcionar el color del vehículo para aprobar al conductor';
+      return;
+    }
     this.errorMessage = null;
     this.successMessage = null;
-    this.adminService.approveDriver(driverId).subscribe({
+    this.adminService.approveDriver(driverId, this.vehiclePlate, this.vehicleColor).subscribe({
       next: (res) => {
         this.successMessage = 'Conductor aprobado correctamente';
+        this.vehiclePlate = '';
+        this.vehicleColor = '';
         this.loadStats();
         this.setFilter(this.currentFilter);
       },

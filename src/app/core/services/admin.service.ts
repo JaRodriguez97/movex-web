@@ -22,8 +22,8 @@ export class AdminService {
     return this.http.get<any>(`${this.apiUrl}/drivers/${id}`);
   }
 
-  approveDriver(id: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/drivers/${id}/approve`, {});
+  approveDriver(id: string, plate: string, color: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/drivers/${id}/approve`, { plate, color });
   }
 
   rejectDriver(id: string, reason: string): Observable<any> {
