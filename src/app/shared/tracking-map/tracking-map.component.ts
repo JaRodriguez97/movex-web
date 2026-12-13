@@ -29,8 +29,8 @@ export class TrackingMapComponent implements OnInit, AfterViewInit, OnDestroy {
   isLoading = true;
   error: string | null = null;
 
-  // Pasto, Nariño — center of operations
-  private readonly defaultCenter: [number, number] = [-77.2800, 1.2136];
+  // La Unión, Nariño — center of operations
+  private readonly defaultCenter: [number, number] = [-77.1315, 1.6045];
   private readonly defaultZoom = 13;
 
   ngOnInit() {
